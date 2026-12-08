@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Carga Certa</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Inter:wght@400;600;700&display=swap">
+<style>
+/* Layout: uma "doca" central, uma etapa por tela. Visual único escuro, igual aos slides. */
+:root{color-scheme:dark;--bg:#0a1a30;--card:#102644;--line:#24456b;--fg:#fff;--mut:#a9c0d8;--ok:#2dd191;--warn:#f2b441;--bad:#f0524f;
+--d:'Barlow Condensed','Arial Narrow',sans-serif;--t:Inter,system-ui,sans-serif}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 var(--t);border-top:5px solid var(--ok)}
+main{max-width:860px;margin:auto;padding-block:20px 32px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2{font-family:var(--d);text-transform:uppercase;line-height:1;margin:0 0 8px;text-wrap:balance}
+h1{font-size:clamp(3.4rem,13vw,6.5rem)}h2{font-size:clamp(2rem,6vw,2.8rem)}
+p{margin:0 0 12px;color:var(--mut)}
+.kicker{color:var(--ok);font-weight:700;font-size:.78rem;letter-spacing:.18em;text-transform:uppercase;margin-bottom:8px}
+button{font:700 1rem var(--t);border:2px solid var(--line);background:var(--card);color:var(--fg);border-radius:6px;padding:12px 18px;cursor:pointer;touch-action:manipulation}
+button:hover:not(:disabled){border-color:var(--fg)}button:disabled{opacity:.35;cursor:default}
+button:focus-visible,input:focus-visible,#wrap:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
+.go{background:var(--ok);border-color:var(--ok);color:#06231a}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center}
+.center{text-align:center}
+input{font:600 1rem var(--t);padding:12px;border-radius:6px;border:2px solid var(--line);background:#071427;color:var(--fg);width:min(260px,100%)}
+ol.steps{list-style:none;padding:0;margin:20px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+ol.steps li{background:var(--card);border-top:4px solid var(--ok);padding:12px;color:var(--mut);font-size:.9rem}
+ol.steps b{display:block;font:800 1.4rem var(--d);color:var(--fg);text-transform:uppercase}
+.msg{min-height:3em;text-align:center;font-weight:600;margin:12px 0 0}
+#belt{background:var(--card);border-bottom:14px solid #07111f;border-radius:8px 8px 0 0;padding:16px;text-align:center;margin-bottom:14px}
+#belt svg{width:min(230px,70%);height:auto;display:block;margin:auto}
+#belt strong{font:700 1.6rem var(--d);text-transform:uppercase}
+/* palete */
+#load{width:min(520px,100%);margin:auto}
+#grid{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:3px}
+.col{display:flex;flex-direction:column-reverse;gap:3px;padding:0;border:0;background:none;border-radius:0}
+.slot{aspect-ratio:5/4;width:100%;border:2px dashed var(--line);border-radius:4px;display:block}
+.slot svg{width:100%;height:100%;display:block}.slot.full{border:0}
+.pallet{height:26px;margin-top:3px;background:linear-gradient(#c79a5b 0 8px,transparent 8px 18px,#a87d43 18px);position:relative}
+.pallet::after{content:"";position:absolute;inset:8px 0;background:linear-gradient(90deg,#8d6633 0 12%,transparent 12% 44%,#8d6633 44% 56%,transparent 56% 88%,#8d6633 88%)}
+#tray{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}
+#tray button{padding:6px;font-size:.78rem;min-width:0;overflow-wrap:anywhere}#tray svg{width:100%;max-width:80px;height:auto;display:block;margin:auto}
+#tray button[aria-pressed=true]{border-color:var(--ok);background:#12385a}
+#wrap{position:absolute;inset:0;touch-action:none;cursor:grab;display:grid;grid-template-rows:repeat(8,1fr)}
+#wrap i{background:repeating-linear-gradient(172deg,#bfeaff55 0 6px,#ffffff22 6px 11px);opacity:0}
+.meter{height:12px;background:#071427;border-radius:6px;overflow:hidden;margin:14px 0 6px}.meter span{display:block;height:100%;width:0;background:var(--ok)}
+/* estrada */
+#road{position:relative;height:250px;overflow:hidden;background:var(--card);border-radius:8px}
+#road::after{content:"";position:absolute;left:0;right:0;bottom:22px;height:6px;background:repeating-linear-gradient(90deg,var(--mut) 0 30px,transparent 30px 60px)}
+.drive #road::after{animation:road .35s linear infinite}
+@keyframes road{to{transform:translateX(-60px)}}
+#truck{position:absolute;bottom:26px;left:50%;width:290px;margin-left:-145px;height:170px}
+.drive #truck{animation:shake .28s infinite}
+@keyframes shake{50%{transform:translateY(-3px) rotate(.4deg)}}
+#cargo{position:absolute;left:12px;bottom:42px;display:grid;grid-template-columns:repeat(4,44px);gap:2px}
+.mini{width:44px;height:35px}.mini svg{width:100%;height:100%;display:block;transition:transform 1s cubic-bezier(.5,0,1,.6),opacity 1s}
+.mini.fall svg{transform:translate(-90px,120px) rotate(-200deg);opacity:.85}.mini.crush svg{transform:scaleY(.55) translateY(14px);filter:sepia(1) saturate(6) hue-rotate(-40deg)}
+.bed{position:absolute;left:0;bottom:24px;width:205px;height:18px;background:#c9d6e6}
+.cab{position:absolute;right:0;bottom:24px;width:78px;height:92px;background:var(--ok);border-radius:8px 28px 4px 4px}
+.cab::after{content:"";position:absolute;right:10px;top:12px;width:34px;height:30px;background:#0a1a30;border-radius:3px 14px 3px 3px}
+.wheel{position:absolute;bottom:0;width:44px;height:44px;border-radius:50%;background:#050b14;border:11px solid #3a4c66}
+.score{font:800 clamp(4rem,18vw,7rem)/1 var(--d);color:var(--ok);font-variant-numeric:tabular-nums}
+ul.log{list-style:none;padding:0;margin:14px 0;display:grid;gap:6px}
+ul.log li{background:var(--card);padding:9px 12px;border-radius:4px;border-left:5px solid var(--ok);font-size:.92rem}
+ul.log li.no{border-color:var(--bad)}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;margin-top:6px}
+td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;overflow-wrap:anywhere}td:nth-child(n+3){text-align:right}
+@media (prefers-reduced-motion:reduce){.drive #truck,.drive #road::after{animation:none}.mini svg{transition:none!important}}
+</style>
+
+<main>
+<section id="s-start" class="center">
+  <div class="kicker">SENAI · Assistente de Logística · LOG I</div>
+  <h1>Carga Certa</h1>
+  <p>Você é o conferente de hoje. Monte o palete e faça a carga chegar inteira no cliente.</p>
+  <ol class="steps">
+    <li><b>1. Inspecione</b>Decida o destino de cada volume que chega.</li>
+    <li><b>2. Empilhe</b>Monte 12 volumes no palete.</li>
+    <li><b>3. Proteja e envie</b>Passe o filme stretch e veja o caminhão sair.</li>
+  </ol>
+  <div class="row">
+    <input id="name" maxlength="20" placeholder="Seu nome" aria-label="Seu nome">
+    <button class="go" id="start">Começar turno</button>
+  </div>
+  <div id="board" hidden><h2 style="margin-top:28px;font-size:1.6rem">Placar da turma</h2><table id="rank"></table>
+  <p style="margin-top:10px"><button id="clear">Zerar placar</button></p></div>
+  <p style="margin-top:24px;font-size:.8rem">Guilherme Sertanejo · Guilherme Alves · Pedro Henrique</p>
+</section>
+
+<section id="s-insp" hidden>
+  <div class="kicker" id="count"></div>
+  <h2>Olhe bem a embalagem</h2>
+  <div id="belt"><div id="art"></div><strong id="itemName"></strong></div>
+  <div class="row">
+    <button data-a="ok">✅ Liberar para o palete</button>
+    <button data-a="block">⛔ Separar para avaliação</button>
+    <button data-a="trash">🗑️ Jogar fora</button>
+  </div>
+  <div class="msg" id="fb" aria-live="polite"></div>
+</section>
+
+<section id="s-load" hidden>
+  <div class="kicker" id="loadKick">Etapa 2 de 3</div>
+  <h2 id="loadTitle">Monte o palete</h2>
+  <p id="loadHelp">Escolha um volume e toque na coluna. Pesado embaixo, e nada em cima de eletrônico. Toque numa coluna sem volume escolhido para retirar o de cima.</p>
+  <div id="tray"></div>
+  <div id="load"><div id="grid"></div><div class="pallet"></div></div>
+  <div id="filmUI" hidden><div class="meter"><span id="bar"></span></div><p class="center" id="pct"></p></div>
+  <div class="row" style="margin-top:14px">
+    <button class="go" id="next" disabled>Passar o filme</button>
+  </div>
+</section>
+
+<section id="s-end" class="center" hidden>
+  <div class="kicker" id="endKick">Na estrada</div>
+  <h2 id="endTitle">O caminhão saiu...</h2>
+  <div id="road"><div id="truck"><div class="bed"></div><div id="cargo"></div><div class="cab"></div><div class="wheel" style="left:24px"></div><div class="wheel" style="left:120px"></div><div class="wheel" style="right:12px"></div></div></div>
+  <div id="result" hidden>
+    <div class="score" id="score"></div><p id="sub"></p>
+    <ul class="log" id="log" style="text-align:left"></ul>
+    <p style="color:var(--ok);font:700 1.4rem var(--d);text-transform:uppercase">Carga certa, produto protegido e destinação responsável.</p>
+    <button class="go" id="again">Próximo jogador</button>
+  </div>
+</section>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const TYPES={S:{n:'Saco (pesado)',w:3},C:{n:'Caixa (médio)',w:2},T:{n:'Tecidos (leve)',w:1},E:{n:'Eletrônico (frágil)',w:1}};
+const STOCK={S:3,C:4,T:2,E:3};
+
+function art(t,dmg){
+  let b='';
+  if(t==='S') b='<path d="M10 22Q50 8 90 22Q96 50 90 72Q50 80 10 72Q4 48 10 22Z" fill="#d9cfb4" stroke="#8d8268" stroke-width="2"/><path d="M18 26Q50 18 82 26" stroke="#8d8268" stroke-dasharray="4 3" fill="none"/><text x="50" y="55" text-anchor="middle" font-size="17" font-weight="800" fill="#6b6048">25 kg</text>';
+  if(t==='C') b='<rect x="6" y="10" width="88" height="66" rx="3" fill="#bd8a52" stroke="#7d5630" stroke-width="2"/><rect x="42" y="10" width="16" height="24" fill="#e0bd8b"/><path d="M16 66h22M16 60h14" stroke="#7d5630" stroke-width="3"/>';
+  if(t==='T') b=[16,35,54].map((y,i)=>`<rect x="9" y="${y}" width="82" height="18" rx="8" fill="${['#5fb7c9','#3f6fa8','#8fd0c4'][i]}" stroke="#0a1a30" stroke-width="2"/>`).join('');
+  if(t==='E') b='<rect x="8" y="12" width="84" height="62" rx="3" fill="#e8eef5" stroke="#7f93ab" stroke-width="2"/><path d="M38 22h24l-3 17q-9 9-18 0ZM50 46v13M40 61h20" fill="none" stroke="#c4342f" stroke-width="4"/><text x="50" y="71" text-anchor="middle" font-size="9" font-weight="800" fill="#c4342f">FRÁGIL</text>';
+  if(dmg==='amassada') b+='<path d="M94 10L62 14L74 30L66 40L94 50Z" fill="#6e4a28"/><path d="M62 14L74 30L66 40L94 50M74 30L90 24" stroke="#2e1d0e" stroke-width="2" fill="none"/>';
+  if(dmg==='molhada') b+='<path d="M7 52Q22 40 34 54T62 52Q76 44 93 56V75H7Z" fill="#1d4f8c" opacity=".7"/><path d="M76 20q9 13 0 15q-9-2 0-15ZM24 22q7 10 0 12q-7-2 0-12Z" fill="#3d8fe0"/>';
+  if(dmg==='rasgada') b+='<path d="M26 30L44 38L38 46L60 50L52 58L72 66L46 60L50 52L30 48L36 40Z" fill="#140c05"/>';
+  return `<svg viewBox="0 0 100 82" aria-hidden="true">${b}</svg>`;
+}
+
+const ITEMS=[['C'],['C','amassada'],['E'],['S','rasgada'],['T'],['C','molhada'],['S'],['E','amassada']];
+let queue,qi,insp,busy,cols,pick,bands,filming,t0,player,log,timers=[];
+
+function show(id){['s-start','s-insp','s-load','s-end'].forEach(s=>$(s).hidden=s!==id);scrollTo(0,0)}
+const later=(f,ms)=>timers.push(setTimeout(f,ms));
+const store={get(){try{return JSON.parse(localStorage.getItem('cargacerta'))||[]}catch(e){return this.m}},set(v){this.m=v;try{localStorage.setItem('cargacerta',JSON.stringify(v))}catch(e){}},m:[]};
+
+function board(){
+  const r=store.get(); $('board').hidden=!r.length;
+  const tb=$('rank'); tb.textContent='';
+  r.slice(0,5).forEach((p,i)=>{const tr=tb.insertRow();[i+1+'º',p.n,p.s+' pts',p.t+' s'].forEach(v=>tr.insertCell().textContent=v)});
+}
+
+$('start').onclick=()=>{
+  timers.forEach(clearTimeout);timers=[];
+  player=$('name').value.trim()||'Jogador';
+  queue=[...ITEMS].sort(()=>Math.random()-.5);qi=0;insp={hit:0,errors:[]};t0=Date.now();
+  show('s-insp');item();
+};
+function item(){
+  const [t,d]=queue[qi];busy=false;
+  $('count').textContent=`Etapa 1 de 3 · volume ${qi+1} de ${queue.length}`;
+  $('art').innerHTML=art(t,d);$('itemName').textContent=TYPES[t].n.split(' (')[0];$('fb').textContent='';
+}
+document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{
+  if(busy)return;busy=true;
+  const [t,d]=queue[qi],a=b.dataset.a,right=d?a==='block':a==='ok';
+  let m;
+  if(right){insp.hit++;m=d?'Isso! Separado, bloqueado e registrado para avaliação.':'Isso! Volume em boas condições.'}
+  else if(a==='trash') m='Ops! Nada é inutilizado sem avaliação técnica e autorização.';
+  else if(d) m=`Ops! Essa embalagem está ${d}. Tinha que separar.`;
+  else m='Ops! Esse volume estava bom e ficou parado à toa.';
+  if(!right)insp.errors.push(`${TYPES[t].n.split(' (')[0]}${d?' '+d.replace(/a$/,t==='E'||t==='S'?'o':'a'):' em bom estado'}: ${m.replace('Ops! ','')}`);
+  $('fb').textContent=m;$('fb').style.color=right?'var(--ok)':'var(--bad)';
+  later(()=>{++qi<queue.length?item():startLoad()},right?900:2200);
+});
+
+function startLoad(){
+  cols=[[],[],[],[]];pick=null;filming=false;
+  $('loadKick').textContent='Etapa 2 de 3';$('loadTitle').textContent='Monte o palete';
+  $('loadHelp').hidden=false;$('tray').hidden=false;$('filmUI').hidden=true;$('next').textContent='Passar o filme';
+  show('s-load');draw();
+}
+const left=t=>STOCK[t]-cols.flat().filter(x=>x===t).length;
+function draw(){
+  if(pick&&!left(pick))pick=null;
+  $('tray').innerHTML=Object.keys(TYPES).map(t=>`<button data-t="${t}" aria-pressed="${pick===t}" ${left(t)?'':'disabled'}>${art(t)}${TYPES[t].n}<br>× ${left(t)}</button>`).join('');
+  $('grid').innerHTML=cols.map((c,i)=>`<button class="col" data-c="${i}" aria-label="Coluna ${i+1}, ${c.length} de 3">${[0,1,2].map(l=>`<span class="slot ${c[l]?'full':''}">${c[l]?art(c[l]):''}</span>`).join('')}</button>`).join('');
+  $('next').disabled=cols.flat().length<12;
+}
+$('tray').onclick=e=>{const b=e.target.closest('[data-t]');if(b){pick=pick===b.dataset.t?null:b.dataset.t;draw()}};
+$('grid').onclick=e=>{
+  const b=e.target.closest('[data-c]');if(!b||filming)return;
+  const c=cols[b.dataset.c];
+  if(pick){if(c.length<3)c.push(pick)}else c.pop();
+  draw();
+};
+
+$('next').onclick=()=>{
+  if(filming)return ship();
+  filming=true;bands=Array(8).fill(0);
+  $('loadKick').textContent='Etapa 3 de 3';$('loadTitle').textContent='Passe o filme stretch';
+  $('loadHelp').hidden=true;$('tray').hidden=true;$('filmUI').hidden=false;$('next').textContent='Despachar caminhão';
+  const w=document.createElement('div');w.id='wrap';w.tabIndex=0;w.setAttribute('aria-label','Arraste de um lado ao outro para envolver a carga, ou aperte Enter');
+  w.innerHTML='<i></i>'.repeat(8);$('grid').appendChild(w);
+  $('grid').querySelectorAll('.col').forEach(c=>c.tabIndex=-1);
+  let last=null;
+  w.onpointerdown=e=>{last=e.clientX;w.setPointerCapture(e.pointerId)};
+  w.onpointerup=w.onpointercancel=()=>last=null;
+  w.onpointermove=e=>{
+    if(last===null)return;
+    const r=w.getBoundingClientRect(),i=Math.floor((e.clientY-r.top)/r.height*8),d=Math.abs(e.clientX-last)/r.width;
+    last=e.clientX;
+    if(i>=0&&i<8){bands[i]=Math.min(1,bands[i]+d/1.4);film()}
+  };
+  w.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();for(let i=7;i>=0;i--)if(bands[i]<1){bands[i]=1;break}film()}};
+  film();
+};
+const filmPct=()=>Math.round(bands.reduce((a,b)=>a+b)/8*100);
+function film(){
+  [...$('wrap').children].forEach((el,i)=>el.style.opacity=bands[i]);
+  const p=filmPct();$('bar').style.width=p+'%';
+  $('pct').textContent=p>=95?'Carga bem envolvida!':`Arraste o dedo ou o mouse de um lado ao outro, de baixo até em cima. ${p}% envolvido`;
+  $('next').disabled=false;
+}
+
+function ship(){
+  const pct=filmPct(),secs=Math.round((Date.now()-t0)/1000),fall=new Set(),crush=new Set();
+  let heavy=0,frag=0;
+  cols.forEach((c,x)=>{for(let l=1;l<3;l++){
+    if(c[l-1]==='E'){frag++;crush.add(x+'-'+(l-1))}
+    else if(TYPES[c[l]].w>TYPES[c[l-1]].w){heavy++;fall.add(x+'-'+l)}
+  }});
+  const loose=pct<95;
+  if(loose){const n=Math.ceil((95-pct)/25);for(let x=0;x<n&&x<4;x++)fall.add(x+'-2')}
+  const s1=insp.hit*50,s2=Math.max(0,400-(heavy+frag)*80),s3=pct>=95?200:pct*2,total=s1+s2+s3;
+
+  $('cargo').innerHTML=[2,1,0].map(l=>cols.map((c,x)=>`<div class="mini" data-k="${x}-${l}">${art(c[l])}</div>`).join('')).join('');
+  $('result').hidden=true;$('endKick').textContent='Na estrada';$('endTitle').textContent='O caminhão saiu...';
+  show('s-end');$('s-end').classList.add('drive');
+  later(()=>$('cargo').querySelectorAll('.mini').forEach(m=>{if(fall.has(m.dataset.k))m.classList.add('fall');else if(crush.has(m.dataset.k))m.classList.add('crush')}),1600);
+  later(()=>{
+    $('s-end').classList.remove('drive');
+    $('endKick').textContent='Relatório de entrega';
+    $('endTitle').textContent=total===1000?'Entrega perfeita!':total>=700?'Chegou, com ressalvas':'O cliente recusou a carga';
+    $('score').textContent=total;$('sub').textContent=`pontos de 1000 · ${player} · ${secs} segundos`;
+    const L=[[insp.hit===8,`Inspeção: ${insp.hit} de 8 decisões certas (${s1} pts)`],...insp.errors.map(e=>[false,e]),
+      [!(heavy+frag),`Empilhamento: ${heavy+frag?'':'peso bem distribuído '}(${s2} pts)`]];
+    if(heavy)L.push([false,`${heavy} volume(s) mais pesado(s) sobre um mais leve: a pilha tombou.`]);
+    if(frag)L.push([false,`${frag} eletrônico(s) com carga em cima: produto esmagado.`]);
+    L.push([!loose,`Filme stretch: ${pct}% da carga (${s3} pts)${loose?'. Sem amarração, volumes do topo caíram.':''}`]);
+    $('log').innerHTML=L.map(([ok,t])=>`<li class="${ok?'':'no'}">${ok?'✔':'✘'} ${t}</li>`).join('');
+    $('result').hidden=false;
+    const r=store.get();r.push({n:player,s:total,t:secs});r.sort((a,b)=>b.s-a.s||a.t-b.t);store.set(r.slice(0,20));
+  },3200);
+}
+$('again').onclick=()=>{$('name').value='';board();show('s-start')};
+let armed=false;
+$('clear').onclick=e=>{if(!armed){armed=true;e.target.textContent='Toque de novo para zerar';later(()=>{armed=false;e.target.textContent='Zerar placar'},3000);return}armed=false;e.target.textContent='Zerar placar';store.set([]);board()};
+board();
+</script>
